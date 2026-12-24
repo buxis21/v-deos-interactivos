@@ -1,6 +1,6 @@
 // Renderiza el vídeo fotograma a fotograma con Chromium y lo codifica con ffmpeg.
-// Uso:  node render.mjs es            -> out/westlabs-ia-art4-es.mp4
-//       node render.mjs ca
+// Uso:  node render.mjs es            -> out/westlabs-ia-art4.mp4
+//       node render.mjs ca            -> out/westlabs-ia-art4-ca.mp4
 //       node render.mjs es --stills 1,4.5,10   -> capturas sueltas en out/stills/
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -37,7 +37,7 @@ if (stillsArg > -1) {
 }
 
 mkdirSync(path.join(dir, 'out'), { recursive: true });
-const outFile = path.join(dir, 'out', `westlabs-ia-art4-${lang}.mp4`);
+const outFile = path.join(dir, 'out', lang === 'es' ? 'westlabs-ia-art4.mp4' : `westlabs-ia-art4-${lang}.mp4`);
 const args = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-'];
 if (audio) args.push('-i', audio);
 args.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(fps),
