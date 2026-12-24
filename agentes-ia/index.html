@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Westlabs · Los 6 agentes de IA</title>
+<style>
+@font-face{font-family:Poppins;font-weight:300;src:url(assets/fonts/Poppins-Light.ttf)}
+@font-face{font-family:Poppins;font-weight:400;src:url(assets/fonts/Poppins-Regular.ttf)}
+@font-face{font-family:Poppins;font-weight:500;src:url(assets/fonts/Poppins-Medium.ttf)}
+@font-face{font-family:Poppins;font-weight:700;src:url(assets/fonts/Poppins-Bold.ttf)}
+@font-face{font-family:JBM;font-weight:400;src:url(assets/fonts/JetBrainsMono-Regular.ttf)}
+@font-face{font-family:JBM;font-weight:500;src:url(assets/fonts/JetBrainsMono-Medium.ttf)}
+@font-face{font-family:JBM;font-weight:700;src:url(assets/fonts/JetBrainsMono-Bold.ttf)}
+/* colores de Westlabs: noche, azul y celeste */
+:root{--bg:#06080E;--ink:#14223D;--azul:#1D355F;--ac:#65BEEA;--ac2:#3A86BA;--ok:#4ADE9A;--bad:#FF5D6C;--mut:rgba(255,255,255,.56);--paper:#F3F5F9}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:Poppins,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:var(--bg);transform-origin:0 0}
+.abs{position:absolute}
+.mono{font-family:JBM,monospace}
+
+/* ---------- fondo ---------- */
+#glow{position:absolute;inset:0;background:radial-gradient(ellipse 75% 42% at 50% 40%,rgba(58,134,186,.22),rgba(58,134,186,0) 70%),radial-gradient(ellipse 95% 36% at 50% 104%,rgba(29,53,95,.75),rgba(29,53,95,0) 72%)}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(255,255,255,.04) 1.5px,transparent 1.5px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 80% 62% at 50% 46%,#000 30%,transparent 100%)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 78% 62% at 50% 46%,rgba(0,0,0,0) 52%,rgba(0,0,0,.62) 100%)}
+
+/* ---------- texto que entra palabra a palabra ---------- */
+#cap{position:absolute;left:54px;right:54px;top:112px;z-index:20}
+#cap p{position:absolute;left:0;right:0;top:0;display:none;text-align:center;font-weight:500;font-size:53px;line-height:1.38;letter-spacing:-.012em}
+.w{display:inline-block;will-change:opacity,filter}
+.w.hl{color:var(--ac);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:9px}
+.w.nm{font-weight:700}
+
+/* ---------- pie ---------- */
+#handle{position:absolute;left:58px;top:1826px;font:500 26px JBM;color:rgba(255,255,255,.82);z-index:20}
+#src{position:absolute;right:58px;top:1818px;width:560px;text-align:right;font-size:17px;line-height:1.35;color:rgba(255,255,255,.34);z-index:20}
+
+/* ---------- los seis agentes ---------- */
+#lineup{position:absolute;inset:0;z-index:6;pointer-events:none}
+.cone{position:absolute;left:0;top:0;width:300px;height:1000px;margin-left:-150px;transform-origin:50% 0;clip-path:polygon(34% 0,66% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(170,215,250,.03),rgba(170,215,250,.19));filter:blur(5px);will-change:transform,opacity}
+.floor{position:absolute;left:0;top:0;width:300px;height:70px;margin:-35px 0 0 -150px;border-radius:50%;background:radial-gradient(ellipse,rgba(190,228,255,.34),rgba(190,228,255,0) 68%);will-change:transform,opacity}
+.ag{position:absolute;left:0;top:0;width:200px;height:200px;margin:-100px 0 0 -100px;will-change:transform,opacity}
+.tile{width:100%;height:100%;border-radius:23%;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.10)}
+.tile svg{display:block;width:100%;height:100%}
+.tile.nobg{overflow:visible;box-shadow:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+.agl{position:absolute;left:0;top:0;width:320px;margin-left:-160px;text-align:center;font-family:JBM}
+.agl b{display:block;font-weight:700;font-size:31px}
+.agl span{display:block;margin-top:4px;font-size:19px;letter-spacing:.2em;color:var(--mut)}
+.mi{display:inline-block;width:70px;height:70px;flex:none}
+
+/* ---------- escenas ---------- */
+.sc{position:absolute;inset:0;display:none;z-index:4}
+.hd{position:absolute;left:67px;top:622px;display:flex;align-items:center;gap:20px;white-space:nowrap}
+.hd h2{font-size:76px;font-weight:700;letter-spacing:-.025em;line-height:1}
+.hd>span:last-child{font:500 21px JBM;letter-spacing:.2em;color:var(--ac);text-transform:uppercase;margin-top:12px}
+.lab{font:500 22px JBM;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.lab.dk{color:#6A7689}
+.pc{background:var(--paper);color:var(--ink);border-radius:30px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.dc{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.11);border-radius:30px}
+.sq{width:66px;height:66px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:rgba(101,190,234,.15);color:var(--ac);flex:none}
+.sq svg{width:36px;height:36px}
+.sq.lt{background:#E3E9F2;color:var(--ink)}
+.ic svg,svg.ic{display:block;width:100%;height:100%}
+.chip{display:inline-flex;align-items:center;gap:12px;height:64px;padding:0 26px;border-radius:32px;font:500 27px JBM;border:2px solid var(--ac);color:var(--ac);white-space:nowrap}
+.chip svg{width:28px;height:28px;flex:none}
+.chip.ok{background:var(--ok);border-color:var(--ok);color:#06281A}
+.chip.bad{border-color:var(--bad);color:var(--bad)}
+.chip.fill{background:var(--ac);color:#06131F}
+.chip.wh{border-color:rgba(255,255,255,.85);color:#fff}
+.chips{position:absolute;left:67px;display:flex;gap:18px}
+.tag{display:inline-flex;align-items:baseline;gap:14px;padding:14px 28px 12px;border-radius:20px;background:linear-gradient(180deg,#86D0F4,#4AA2DA);color:#06131F;box-shadow:0 0 46px rgba(101,190,234,.5);white-space:nowrap}
+.tag b{font-size:60px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.tag span{font:500 23px JBM;letter-spacing:.08em;text-transform:uppercase}
+.tag.old{background:rgba(255,255,255,.09);color:rgba(255,255,255,.6);box-shadow:none}
+.tag.old i{position:absolute;left:14px;right:14px;top:50%;height:5px;margin-top:-2px;border-radius:3px;background:var(--bad);transform-origin:0 50%;transform:scaleX(var(--k,0)) rotate(-4deg)}
+.btn{display:flex;align-items:center;justify-content:center;border-radius:20px;font-weight:700;font-size:36px}
+.cursor{position:absolute;width:44px;height:44px;z-index:9;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+
+/* tres capas */
+.scard{position:absolute;left:140px;width:800px;height:196px;--k:0;--k2:0;--h:calc(var(--k)*(1 - var(--k2)))}
+.scard .in{position:absolute;inset:0;border-radius:30px;display:flex;align-items:center;gap:30px;padding:0 44px;color:var(--ink);background:color-mix(in srgb,#F6F8FB calc(var(--h)*100%),#74819A);opacity:calc(.62 + .38*var(--h));transform:scale(calc(1 + .06*var(--h)));box-shadow:0 0 calc(var(--h)*70px) rgba(101,190,234,calc(var(--h)*.55)),0 20px 50px rgba(0,0,0,.5)}
+.scard .sq{width:92px;height:92px;border-radius:22px;background:rgba(29,53,95,.12);color:var(--azul)}
+.scard .sq svg{width:50px;height:50px}
+.scard b{display:block;font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.scard small{display:block;margin-top:6px;font-size:28px;font-weight:400;color:#3F4B60}
+
+/* terminal */
+.term{background:#0B0E15;border:2px solid rgba(255,93,108,.75);border-radius:26px;box-shadow:0 0 50px rgba(255,93,108,.18);font:500 29px JBM;line-height:1.62;padding:26px 34px}
+.term .r{color:var(--bad)}
+.term .tl{display:flex;gap:10px;margin-bottom:10px}
+.term .tl i{width:15px;height:15px;border-radius:50%}
+
+/* dos preguntas */
+.qcard{position:absolute;left:110px;width:860px;--k:0;border-radius:32px;padding:40px 44px;display:flex;gap:34px;align-items:center;background:rgba(255,255,255,calc(.03 + .05*var(--k)));border:1.5px solid rgba(101,190,234,calc(.1 + .55*var(--k)));box-shadow:0 0 calc(var(--k)*60px) rgba(101,190,234,calc(var(--k)*.22))}
+.qcard>div:last-child{opacity:calc(.4 + .6*var(--k))}
+.qcard .sq{width:124px;height:124px;border-radius:30px;opacity:calc(.45 + .55*var(--k))}
+.qcard .sq svg{width:66px;height:66px}
+.qcard em{display:block;font:500 22px JBM;letter-spacing:.22em;color:var(--ac);font-style:normal}
+.qcard b{display:block;margin-top:8px;font-size:54px;font-weight:700;letter-spacing:-.02em;line-height:1.14}
+.qcard small{display:block;margin-top:10px;font-size:29px;font-weight:400;color:var(--mut)}
+
+/* línea de tiempo */
+#tl{left:70px;top:640px;width:940px;height:910px;background:rgba(255,255,255,.055)}
+#tl .row{position:absolute;left:44px;font:400 28px JBM;color:rgba(255,255,255,.8)}
+#tl .trk{position:absolute;left:240px;width:640px;height:2px;background:rgba(255,255,255,.13)}
+#tl .hr{position:absolute;top:800px;width:120px;margin-left:-60px;text-align:center;font:400 22px JBM;color:rgba(255,255,255,.42)}
+#clock{position:absolute;right:44px;top:34px;font-size:118px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.mk{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(101,190,234,.2);color:var(--ac)}
+.mk svg{width:34px;height:34px}
+.bar{position:absolute;height:34px;margin-top:-17px;border-radius:17px;background:var(--ac);box-shadow:0 0 30px rgba(101,190,234,.8);transform-origin:0 50%;transform:scaleX(var(--k,0))}
+#ph{position:absolute;top:250px;width:3px;height:520px;margin-left:-1px;background:linear-gradient(180deg,rgba(101,190,234,0),rgba(101,190,234,.9) 20%,rgba(101,190,234,.9) 80%,rgba(101,190,234,0))}
+.zz{position:absolute;height:50px;padding:0 20px;border-radius:25px;border:2px solid rgba(255,255,255,.6);font:500 25px/46px JBM;white-space:nowrap}
+
+/* Dots */
+.price{font-size:54px;font-weight:700;letter-spacing:-.02em}
+.app{position:absolute;top:835px;width:215px;height:196px;border-radius:26px;background:var(--paper);color:var(--ink);box-shadow:0 18px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-weight:500;font-size:30px}
+.app u{position:absolute;right:-10px;top:-14px;width:44px;height:44px;border-radius:50%;background:var(--ok);color:#06281A;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.app u svg{width:26px;height:26px}
+
+/* Muse */
+#wa{left:110px;top:870px;width:860px;height:630px;border-radius:34px;overflow:hidden;background:#EDE8DF;color:#1B2430;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#wa header{height:112px;background:#1F8A5B;display:flex;align-items:center;gap:20px;padding:0 30px;color:#fff}
+#wa header b{display:block;font-size:34px;line-height:1.1}
+#wa header small{font-size:22px;opacity:.85}
+.bub{position:absolute;max-width:650px;padding:20px 26px;border-radius:24px;font-size:32px;line-height:1.3;font-weight:500;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.bub.me{right:28px;background:#D4F8C4;border-top-right-radius:6px}
+.bub.it{left:28px;background:#fff;border-top-left-radius:6px}
+.yn{display:flex;gap:14px;margin-top:16px}
+.yn span{height:62px;padding:0 30px;border-radius:31px;font-size:28px;font-weight:700;display:flex;align-items:center;border:2px solid #1F8A5B;color:#1F8A5B}
+.yn span:first-child{background:color-mix(in srgb,#1F8A5B calc(var(--k,0)*100%),#fff);color:color-mix(in srgb,#fff calc(var(--k,0)*100%),#1F8A5B)}
+#stamp{right:36px;top:494px;padding:6px 26px;border:6px solid #1F8A5B;border-radius:16px;color:#1F8A5B;font:700 54px JBM;letter-spacing:.06em;background:rgba(237,232,223,.9)}
+
+/* Grok Bot */
+.blob{position:absolute;width:156px;height:156px;margin:-78px 0 0 -78px;box-shadow:inset -14px -18px 30px rgba(0,0,0,.22),0 16px 34px rgba(0,0,0,.5)}
+.blob i{position:absolute;top:52px;width:20px;height:48px;border-radius:10px;background:#fff;transform:rotate(18deg)}
+.role{position:absolute;height:58px;padding:0 22px;border-radius:29px;font:500 26px/54px JBM;white-space:nowrap;border:2px solid var(--ac);color:color-mix(in srgb,#06131F calc(var(--k,0)*100%),var(--ac));background:rgba(101,190,234,var(--k,0));transform:translateX(-50%)}
+#gdoc{position:absolute;width:72px;height:58px;margin:-29px 0 0 -36px;border-radius:12px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+#gdoc svg{width:30px;height:30px}
+
+/* Duet */
+.todo{position:absolute;left:30px;right:30px;height:96px;border-radius:20px;background:rgba(255,255,255,.055);display:flex;align-items:center;gap:22px;padding:0 24px;font-weight:500;font-size:33px}
+.todo .sq{width:56px;height:56px;border-radius:14px}
+.todo .sq svg{width:30px;height:30px}
+.todo .st{position:absolute;right:26px;top:28px;width:40px;height:40px}
+.todo .st svg{position:absolute;inset:0}
+.todo .st .l{color:var(--ac);opacity:calc(1 - var(--k,0))}
+.todo .st .c{color:var(--ok);opacity:var(--k,0)}
+#appr{background:color-mix(in srgb,var(--ok) calc(var(--k)*100%),var(--ac));color:#06131F}
+#duetp{--k:0;border-color:rgba(101,190,234,calc(.12 + .6*var(--k)));box-shadow:0 0 calc(var(--k)*60px) rgba(101,190,234,calc(var(--k)*.3))}
+
+/* alquiler y propiedad */
+.grp{position:absolute;top:960px;height:300px;border-radius:30px;border:3px dashed var(--ac)}
+.grp .chip{position:absolute;left:50%;top:-33px;transform:translateX(-50%);background:var(--ac);color:#06131F}
+.grp.own{border-color:rgba(255,255,255,.85)}
+.grp.own .chip{background:#fff;border-color:#fff}
+.gcap{position:absolute;top:1296px;text-align:center;font:500 27px/1.4 JBM;color:var(--ac)}
+
+/* OpenClaw */
+#tog{--k:0;width:112px;height:62px;border-radius:31px;background:color-mix(in srgb,var(--ok) calc(var(--k)*100%),var(--bad));box-shadow:0 0 30px color-mix(in srgb,rgba(74,222,154,.6) calc(var(--k)*100%),rgba(255,93,108,.6))}
+#tog i{position:absolute;left:7px;top:7px;width:48px;height:48px;border-radius:50%;background:#fff;transform:translateX(calc(var(--k)*50px))}
+
+/* Hermes */
+.skill{font:500 29px JBM;line-height:1.66;padding:28px 34px}
+.skill .f{color:var(--ac);display:flex;align-items:center;gap:12px}
+.skill .f svg{width:30px;height:30px}
+.dot{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;--k:0;background:color-mix(in srgb,var(--ok) calc(var(--k)*100%),#C9D0DB);color:#fff}
+.dot svg{width:34px;height:34px}
+
+/* elegir */
+.pick{position:absolute;left:228px;width:786px;height:158px;border-radius:26px;--k:0;padding:20px 30px;background:rgba(255,255,255,calc(.035 + .045*var(--k)));border:1.5px solid rgba(101,190,234,calc(.1 + .6*var(--k)))}
+.pick em{display:block;font:500 19px JBM;letter-spacing:.22em;color:var(--ac);font-style:normal}
+.pick b{display:block;margin-top:2px;font-size:42px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.pick small{display:block;font-size:25px;color:var(--mut)}
+.pick u{position:absolute;right:26px;top:50px;height:54px;padding:0 16px;border-radius:12px;border:2px solid var(--ac);color:var(--ac);font:700 24px/50px JBM;text-decoration:none;opacity:calc(.35 + .65*var(--k))}
+.pick u.no{border-color:var(--bad);color:var(--bad)}
+
+/* mismo cerebro */
+#brain{--k:0;left:90px;top:770px;width:900px;height:176px;border-radius:32px;display:flex;align-items:center;justify-content:center;gap:26px;font-size:60px;font-weight:700;background:rgba(255,255,255,.05);border:2px solid rgba(101,190,234,.75);box-shadow:0 0 70px rgba(101,190,234,.28)}
+#brain svg{width:70px;height:70px;color:var(--ac)}
+.mini{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:13px;background:#0E1522;border:1.5px solid rgba(101,190,234,.6);color:var(--ac);display:flex;align-items:center;justify-content:center}
+.mini svg{width:30px;height:30px}
+
+/* enviar */
+#sheet{left:70px;top:760px;width:940px;height:860px;border-radius:40px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12)}
+.ct{position:absolute;left:44px;right:44px;height:140px;display:flex;align-items:center;gap:28px;border-bottom:1.5px solid rgba(255,255,255,.08)}
+.ct .avt{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:36px;background:rgba(255,255,255,.12)}
+.ct b{display:block;font-size:40px;font-weight:700;line-height:1.15}
+.ct small{font-size:27px;color:var(--mut)}
+.ct .rd{position:absolute;right:6px;top:44px;width:52px;height:52px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;background:rgba(101,190,234,var(--k,0));color:#06131F}
+.ct .rd svg{width:30px;height:30px;opacity:var(--k,0)}
+#sendb{--k:0;left:44px;top:560px;width:852px;height:120px;font-size:42px;background:color-mix(in srgb,var(--ok) calc(var(--k)*100%),var(--ac));color:#06131F}
+
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div><div id="grid"></div><div id="vig"></div>
+
+  <!-- respuesta corta: tres capas -->
+  <section class="sc" data-from="a1" data-to="t1">
+    <div class="scard" style="top:800px" data-a="a1+0.25" data-k="a2" data-k2="a3"><div class="in"><div class="sq" data-ic="brain"></div><div><b>un cerebro de IA</b><small>del mismo tipo que ChatGPT</small></div></div></div>
+    <div class="scard" style="top:1020px" data-a="a1+0.4" data-k="a3" data-k2="a4"><div class="in"><div class="sq" data-ic="cloud"></div><div><b>su propio ordenador</b><small>trabaja en la nube, 24 horas</small></div></div></div>
+    <div class="scard" style="top:1240px" data-a="a1+0.55" data-k="a4"><div class="in"><div class="sq" data-ic="cal"></div><div><b>tus apps</b><small>correo · calendario · chat · compras</small></div></div></div>
+  </section>
+
+  <!-- el que actúa sin preguntar -->
+  <section class="sc" data-from="t1" data-to="n1">
+    <div class="abs" style="left:0;right:0;top:440px;text-align:center;font-size:330px;font-weight:700;line-height:1;color:var(--bad);text-shadow:0 0 70px rgba(255,93,108,.75)" data-a="t1+0.2" data-fx="pop">?</div>
+    <div class="abs term" style="left:150px;top:900px;width:780px" data-a="t1.2">
+      <div>$ borrando archivos antiguos…</div><div class="r" data-a="t2">→ sin pedir permiso</div>
+    </div>
+  </section>
+
+  <!-- qué ha cambiado en diciembre -->
+  <section class="sc" data-from="n1" data-to="k1" data-src="Novedades publicadas entre el 2 y el 23 de diciembre de 2026">
+    <div class="abs lab" style="left:0;right:0;top:760px;text-align:center;color:var(--ac)" data-a="n1">Diciembre 2026 · qué ha cambiado</div>
+    <div class="abs chip fill" style="left:47px;top:836px;height:46px;padding:0 15px;font-size:20px" data-a="n2" data-fx="pop">NUEVO</div>
+    <div class="abs chip fill" style="left:220px;top:836px;height:46px;padding:0 15px;font-size:20px" data-a="n2+0.1" data-fx="pop">NUEVO</div>
+    <div class="abs chip fill" style="left:393px;top:836px;height:46px;padding:0 15px;font-size:20px" data-a="n2+0.2" data-fx="pop">NUEVO</div>
+    <div class="abs chip fill" style="left:567px;top:836px;height:46px;padding:0 15px;font-size:20px" data-a="n2+0.3" data-fx="pop">NUEVO</div>
+    <div class="abs chip fill" style="left:913px;top:836px;height:46px;padding:0 15px;font-size:20px" data-a="n2+0.4" data-fx="pop">NUEVO</div>
+    <div class="chips" style="left:0;right:0;top:1150px;justify-content:center">
+      <span class="chip" data-a="n2+0.3">precio</span><span class="chip" data-a="n2+0.45">países</span><span class="chip" data-a="n2+0.6">límites</span><span class="chip" data-a="n2+0.75">versión</span>
+    </div>
+  </section>
+
+  <!-- el truco: dos preguntas -->
+  <section class="sc" data-from="k1" data-to="l1">
+    <div class="abs lab" style="left:0;right:0;top:770px;text-align:center" data-a="k2">Mismo cerebro · solo dos diferencias</div>
+    <div data-a="k4" data-tf="rotate(-1.6deg)" style="position:absolute;left:0;top:850px;width:1080px;height:300px">
+      <div class="qcard" style="top:0" data-k="k5"><div class="sq" data-ic="alarm"></div><div><em>PREGUNTA 1</em><b>¿Qué lo despierta?</b><small>una hora fija o algo nuevo</small></div></div>
+    </div>
+    <div data-a="k4+0.2" data-tf="rotate(1.4deg)" style="position:absolute;left:0;top:1190px;width:1080px;height:360px">
+      <div class="qcard" style="top:0" data-k="k6"><div class="sq" data-ic="lock"></div><div><em>PREGUNTA 2</em><b>¿Qué puede hacer sin preguntarte?</b><small>cuánta confianza le das</small></div></div>
+    </div>
+  </section>
+
+  <!-- línea de tiempo -->
+  <section class="sc" data-from="l1" data-to="d1" data-src="Línea de tiempo ilustrativa">
+    <div class="abs dc" id="tl" data-a="l1" data-tf="perspective(1700px) rotateX(5deg)">
+      <div class="abs lab" style="left:44px;top:66px">Un día del agente</div>
+      <div id="clock">6:59</div>
+      <div class="row" style="top:304px">alarma</div><div class="trk" style="top:322px"></div>
+      <div class="row" style="top:484px">agente</div><div class="trk" style="top:502px"></div>
+      <div class="row" style="top:664px">su PC</div><div class="trk" style="top:682px;height:4px;background:rgba(255,255,255,.85)"></div>
+      <div class="hr" style="left:240px">6 h</div><div class="hr" style="left:360px">7 h</div><div class="hr" style="left:480px">8 h</div><div class="hr" style="left:600px">9 h</div><div class="hr" style="left:720px">10 h</div><div class="hr" style="left:840px">11 h</div>
+      <div id="ph"></div>
+      <div class="mk" style="left:360px;top:322px" data-ic="alarm" data-a="l3" data-fx="pop"></div>
+      <div class="bar" style="left:360px;top:502px;width:72px" data-k="l4+0.25"></div>
+      <div class="mk" style="left:680px;top:322px" data-ic="mail" data-a="l6" data-fx="pop"></div>
+      <div class="bar" style="left:680px;top:502px;width:72px" data-k="l6+0.4"></div>
+      <div class="zz" style="left:250px;top:420px" data-a="l1+0.4" data-z="l4">zZ en espera</div>
+      <div class="zz" style="left:700px;top:560px" data-a="l8" data-fx="pop">zZ en espera</div>
+    </div>
+    <div class="chips" style="top:1586px"><span class="chip" data-a="l3"><i class="ic" data-ic="alarm" style="width:28px;height:28px"></i>1 · una hora fija</span><span class="chip wh" data-a="l5"><i class="ic" data-ic="mail" style="width:28px;height:28px"></i>2 · algo nuevo</span></div>
+    <div class="chips" style="top:1670px"><span class="chip ok" data-a="l7"><i class="ic" data-ic="check" style="width:28px;height:28px"></i>hacen el trabajo</span><span class="chip wh" style="border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.7)" data-a="l8">y vuelven a esperar</span></div>
+  </section>
+
+  <!-- Dots -->
+  <section class="sc" data-from="d1" data-to="m1" data-src="Dots en ChatGPT Plus (20 $/mes) y en Europa: prensa especializada, 2 dic. 2026 · ejemplo e interfaz ilustrativos">
+    <div class="hd" data-a="d1"><span class="mi" data-ag="0"></span><h2>Dots</h2><span>OpenAI · nunca olvida un objetivo</span></div>
+    <div class="abs pc" style="left:67px;top:770px;width:946px;height:400px" data-a="d3">
+      <div class="sq lt abs" style="left:34px;top:32px" data-ic="cart"></div>
+      <div class="abs lab dk" style="left:122px;top:30px">Vigilando · desde hace 7 días</div>
+      <div class="abs" style="left:122px;top:58px;font-weight:700;font-size:38px">Smart TV 55″</div>
+      <div class="abs price" style="right:38px;top:30px" data-a="d3" data-fx="fade" data-z="d4">899 €</div>
+      <div class="abs price" style="right:38px;top:30px;color:#E23A4E" data-a="d4+0.15" data-fx="pop">749 €</div>
+      <svg class="abs" style="left:34px;top:150px" width="878" height="220" viewBox="0 0 878 220"><path d="M10 62 L130 48 L250 68 L370 54 L490 60 L610 60 L730 172 L862 172" pathLength="1" fill="none" stroke="#14223D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" style="stroke-dashoffset:calc(1 - .67*var(--k,0) - .33*var(--k2,0))" data-k="d3+0.2" data-kd="0.9" data-k2="d4" data-k2d="0.45"/></svg>
+      <div class="abs mono" style="right:42px;top:340px;font-weight:700;font-size:28px;color:#E23A4E" data-a="d4+0.45">−150 €</div>
+    </div>
+    <div class="abs dc" style="left:67px;top:1206px;width:946px;height:232px;border-color:rgba(101,190,234,.55);box-shadow:0 0 50px rgba(101,190,234,.16)" data-a="d5" data-z="d8-0.3">
+      <span class="mi abs" data-ag="0" style="left:32px;top:30px;width:80px;height:80px"></span>
+      <div class="abs" style="left:136px;top:30px;font-weight:700;font-size:36px;line-height:1.3" data-type="d5+0.15" data-cps="34">Tu tele ha bajado 150 €. Ahora: 749 €.</div>
+      <div class="abs" style="left:136px;top:128px;display:flex;gap:16px"><span class="chip fill" data-a="d5+0.55">Ver oferta</span><span class="chip wh" data-a="d5+0.67">Seguir vigilando</span></div>
+    </div>
+    <div class="chips" style="top:1226px"><span class="chip fill" data-a="d8" data-fx="pop">NOVEDAD · DICIEMBRE</span><span class="chip wh" data-a="d9">ChatGPT Plus</span></div>
+    <div class="abs tag old" style="left:67px;top:1330px" data-a="d9" data-k="d10"><b>100 $</b><span>/ mes</span><i></i></div>
+    <div class="abs tag" style="left:420px;top:1330px" data-a="d10" data-fx="pop"><b>20 $</b><span>/ mes</span></div>
+    <div class="chips" style="top:1486px"><span class="chip ok" data-a="d11" data-fx="pop"><i class="ic" data-ic="globe" style="width:28px;height:28px"></i>ya disponible en Europa</span></div>
+  </section>
+
+  <!-- Muse -->
+  <section class="sc" data-from="m1" data-to="g1" data-src="Muse en la UE (web, apps y WhatsApp): prensa especializada, 7 dic. 2026 · conversación ilustrativa">
+    <div class="hd" data-a="m1"><span class="mi" data-ag="1"></span><h2>Muse</h2><span>Meta · asistente personal</span></div>
+    <div class="chips" style="top:752px"><span class="chip fill" data-a="m2">Reservas</span><span class="chip fill" data-a="m2+0.12">Compras</span><span class="chip fill" data-a="m2+0.24">Correos</span></div>
+    <div class="abs" id="wa" data-a="m2.1" data-tf="perspective(1700px) rotateX(4deg)">
+      <header><span class="mi" data-ag="1" style="width:66px;height:66px"></span><div><b>Muse</b><small>en tus chats</small></div></header>
+      <div class="bub me" style="top:144px" data-a="m4" data-fx="pop"><span data-type="m4" data-cps="26">Reserva cena para dos, viernes a las 21:00</span></div>
+      <div class="bub it" style="top:296px" data-a="m6" data-fx="pop" data-k="m7.2">¿Reservo en La Oliva, viernes 21:00?<div class="yn"><span>Sí, reserva</span><span>No</span></div></div>
+      <div class="bub it" style="top:486px;display:flex;align-items:center;gap:18px;border:3px solid #1F8A5B" data-a="m8" data-fx="pop"><div class="dot" style="--k:1;width:50px;height:50px" data-ic="check"></div><div>Mesa reservada<div style="font-size:23px;font-weight:400;color:#5A6472">La Oliva · vie 21:00 · 2 personas</div></div></div>
+      <div class="abs" id="stamp" data-a="m8.1" data-fx="pop" data-tf="rotate(-8deg)">HECHO</div>
+    </div>
+    <div class="chips" style="top:1548px"><span class="chip ok" data-a="m9" data-fx="pop">GRATIS para empezar</span><span class="chip" data-a="m11" data-fx="pop"><i class="ic" data-ic="globe" style="width:28px;height:28px"></i>en la UE · 7 dic.</span></div>
+  </section>
+
+  <!-- Grok Bot -->
+  <section class="sc" data-from="g1" data-to="u1" data-src="Planes y límites de Grok Bot: guías de precios, dic. 2026 · límite doble hasta el 4 de enero: anuncio del 22 dic. · papeles ilustrativos">
+    <div class="hd" data-a="g1"><span class="mi" data-ag="2"></span><h2>Grok Bot</h2><span>xAI · un equipo entero</span></div>
+    <svg class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><g fill="none" stroke="#65BEEA" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round" opacity=".7"><path d="M255 858 H825" data-k="g6" style="opacity:var(--k,0)"/><path d="M825 858 L540 1150" data-k="g6+0.2" style="opacity:var(--k,0)"/><path d="M540 1150 L255 858" data-k="g6+0.4" style="opacity:var(--k,0)"/></g></svg>
+    <div class="blob" style="left:255px;top:858px;background:#8B5CF6;border-radius:50%" data-a="g3" data-fx="pop"><i style="left:54px"></i><i style="left:86px"></i></div>
+    <div class="blob" style="left:825px;top:858px;background:#F43F5E;border-radius:58% 42% 50% 50%/52% 55% 45% 48%" data-a="g4" data-fx="pop"><i style="left:54px"></i><i style="left:86px"></i></div>
+    <div class="blob" style="left:540px;top:1150px;background:#14D3A6;border-radius:44% 56% 52% 48%/55% 48% 52% 45%" data-a="g5" data-fx="pop"><i style="left:54px"></i><i style="left:86px"></i></div>
+    <div id="gdoc" data-ic="file"></div>
+    <div class="role" style="left:255px;top:952px" data-a="g3" data-tf="translateX(-50%)" data-k="g3.3">Reclama facturas</div>
+    <div class="role" style="left:825px;top:952px" data-a="g4" data-tf="translateX(-50%)" data-k="g4.2">Correos de venta</div>
+    <div class="role" style="left:540px;top:1244px" data-a="g5" data-tf="translateX(-50%)" data-k="g5.2">Planifica posts</div>
+    <div class="abs dc" style="left:67px;top:1352px;width:946px;height:122px" data-a="g8">
+      <div class="abs lab" style="left:30px;top:26px;font-size:20px;letter-spacing:.14em">Un límite semanal · como una tarifa familiar</div>
+      <div class="abs mono" id="gpct" style="right:30px;top:22px;font-weight:700;font-size:24px;color:var(--ac)">90 %</div>
+      <div class="abs" style="left:30px;right:30px;top:76px;height:16px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><div id="gbar" style="height:100%;border-radius:8px;background:linear-gradient(90deg,#3A86BA,#65BEEA)"></div></div>
+    </div>
+    <div class="abs tag" style="left:67px;top:1520px" data-a="g10" data-fx="pop"><b>30 $</b><span>/ mes · plan Premium</span></div>
+    <div class="abs chip ok" style="left:67px;top:1650px" data-a="g12" data-fx="pop">límite ×2 hasta el 4 de enero</div>
+  </section>
+
+  <!-- Claude Duet -->
+  <section class="sc" data-from="u1" data-to="r1" data-src="Claude Duet sale de vista previa: Anthropic, 10 dic. 2026 · sin EEE, Reino Unido ni Suiza por ahora · tareas ilustrativas">
+    <div class="hd" data-a="u1"><span class="mi" data-ag="3"></span><h2>Duet</h2><span>Anthropic · el prudente</span></div>
+    <div class="abs pc" style="left:67px;top:762px;width:946px;height:132px" data-a="u2">
+      <span class="mi abs" data-ag="3" style="left:28px;top:31px"></span>
+      <div class="abs" style="left:122px;top:24px;font-weight:700;font-size:35px">Resumen de la mañana</div>
+      <div class="abs" style="left:122px;top:72px;font-size:28px;color:#5A6472">3 cosas te necesitan hoy.</div>
+      <div class="abs mono" style="right:30px;top:28px;font-size:23px;color:#5A6472">7:00</div>
+    </div>
+    <div class="abs dc" id="duetp" style="left:67px;top:930px;width:946px;height:566px" data-a="u3" data-k="u6.2" data-tf="perspective(1700px) rotateX(4deg)">
+      <div class="abs lab" style="left:34px;top:30px">Esperando tu sí</div>
+      <div class="todo" style="top:82px" data-a="u3+0.15"><div class="sq" data-ic="card"></div>Pagar la factura de la luz<div class="st"><svg class="ic l" data-ic="lock"></svg><svg class="ic c" data-ic="check"></svg></div></div>
+      <div class="todo" style="top:192px" data-a="u3+0.3"><div class="sq" data-ic="globe"></div>Renovar el dominio de la web<div class="st"><svg class="ic l" data-ic="lock"></svg><svg class="ic c" data-ic="check"></svg></div></div>
+      <div class="todo" style="top:302px" data-a="u5"><div class="sq" data-ic="trash"></div>Borrar 214 fotos antiguas<div class="st"><svg class="ic l" data-ic="lock"></svg><svg class="ic c" data-ic="check"></svg></div></div>
+      <div class="abs btn" id="appr" style="left:30px;top:430px;width:570px;height:104px" data-a="u4"><span data-z="u6.2">Aprobar</span><span class="abs" data-a="u6.2" data-fx="fade">Aprobado ✓</span></div>
+      <div class="abs btn" style="left:620px;top:430px;width:294px;height:104px;border:1.5px solid rgba(255,255,255,.14);color:rgba(255,255,255,.6);font-weight:500" data-a="u4">Ahora no</div>
+    </div>
+    <svg class="cursor" id="cur1" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.8L10.4 19z" fill="#fff" stroke="#06131F" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <div class="chips" style="top:1540px"><span class="chip wh" data-a="u9">Planes de pago</span><span class="chip ok" data-a="u10" data-fx="pop"><i class="ic" data-ic="check" style="width:28px;height:28px"></i>sin lista de espera</span></div>
+    <div class="chips" style="top:1624px"><span class="chip bad" data-a="u12" data-fx="pop"><i class="ic" data-ic="globe" style="width:28px;height:28px"></i>Europa: todavía no</span></div>
+  </section>
+
+  <!-- alquiler o casa propia -->
+  <section class="sc" data-from="r1" data-to="c1">
+    <div class="sq abs" style="left:296px;top:790px;width:92px;height:92px;border-radius:24px" data-ic="cloud" data-a="r1" data-fx="pop"></div>
+    <div class="grp" style="left:10px;width:662px" data-a="r1"><span class="chip"><i class="ic" data-ic="cloud" style="width:28px;height:28px"></i>DE ALQUILER</span></div>
+    <div class="gcap" style="left:10px;width:662px" data-a="r2">la empresa<br>se encarga de todo</div>
+    <div class="sq abs" style="left:837px;top:790px;width:92px;height:92px;border-radius:24px;background:rgba(255,255,255,.14);color:#fff" data-ic="home" data-a="r3" data-fx="pop"></div>
+    <div class="grp own" style="left:700px;width:366px" data-a="r3"><span class="chip"><i class="ic" data-ic="home" style="width:28px;height:28px"></i>CASA PROPIA</span></div>
+    <div class="gcap" style="left:700px;width:366px;color:#fff" data-a="r4">código abierto<br>en tu ordenador</div>
+  </section>
+
+  <!-- OpenClaw -->
+  <section class="sc" data-from="c1" data-to="h1" data-src="Estrellas: GitHub, 22 dic. 2026 · aprobaciones: documentación de OpenClaw (exec approvals) · comandos ilustrativos">
+    <div class="abs" style="left:0;right:0;top:760px;text-align:center;font-size:330px;font-weight:700;line-height:1;color:var(--bad);text-shadow:0 0 70px rgba(255,93,108,.75)" data-a="c1" data-fx="pop" data-z="c3">?</div>
+    <div class="hd" data-a="c3"><span class="mi" data-ag="4"></span><h2>OpenClaw</h2><span>código abierto · n.º 1</span></div>
+    <div class="abs" style="left:67px;top:748px;display:flex;align-items:center;gap:22px" data-a="c4">
+      <svg class="ic" data-ic="star" style="width:92px;height:92px;color:#FFD23F"></svg>
+      <div style="font-size:124px;font-weight:700;letter-spacing:-.03em;line-height:1" data-count="c5" data-cd="1.3" data-c0="39" data-c1="397">39k</div>
+      <div class="lab" style="line-height:1.5;margin-top:14px">estrellas<br>en GitHub</div>
+    </div>
+    <div class="abs pc" style="left:67px;top:936px;width:540px;height:178px" data-a="c6">
+      <div class="abs lab dk" style="left:28px;top:22px;font-size:19px">Telegram · OpenClaw</div>
+      <div class="abs" style="left:24px;top:66px;height:84px;padding:0 28px;border-radius:20px;background:#CFE6FA;font-weight:500;font-size:36px;line-height:84px;white-space:nowrap" data-a="c7" data-fx="pop"><span data-type="c7" data-cps="24">limpia mi portátil</span></div>
+    </div>
+    <svg class="abs ic" data-ic="send" style="left:650px;top:986px;width:76px;height:76px;color:var(--ac)" data-a="c7.2" data-fx="pop"></svg>
+    <div class="abs term" style="left:67px;top:1150px;width:946px;height:306px" data-a="c8" data-tf="perspective(1700px) rotateX(4deg)">
+      <div class="tl"><i style="background:#FF5D6C"></i><i style="background:#FFD23F"></i><i style="background:#4ADE9A"></i></div>
+      <div>$ openclaw: "limpia mi portátil"</div>
+      <div class="r" data-a="c8+0.35" data-fx="fade">&gt; borrando 1.284 archivos…</div>
+      <div class="r" data-a="c8+0.7" data-fx="fade">&gt; vaciando la papelera…</div>
+      <div class="r" data-a="c8+1.05" data-fx="fade">&gt; hecho. (nadie te preguntó)</div>
+    </div>
+    <div class="abs chip" style="left:560px;top:1118px;background:var(--bad);border-color:var(--bad);color:#fff" data-a="c10.3" data-fx="pop" data-tf="rotate(-5deg)"><i class="ic" data-ic="key" style="width:28px;height:28px"></i>las llaves de tu casa</div>
+    <div class="abs" id="tog" style="left:67px;top:1506px" data-a="c9" data-k="c11"><i></i></div>
+    <div class="abs mono" style="left:206px;top:1516px;font-weight:500;font-size:31px;color:var(--bad);white-space:nowrap" data-a="c9" data-z="c11">APROBACIONES: DESACTIVADAS</div>
+    <div class="abs mono" style="left:206px;top:1516px;font-weight:500;font-size:31px;color:var(--ok);white-space:nowrap" data-a="c11+0.1">APROBACIONES: ACTIVADAS ✓</div>
+    <div class="abs mono" style="left:67px;top:1588px;font-size:23px;color:var(--mut)" data-a="c9.3" data-z="c11">así viene de fábrica en el modo por defecto</div>
+  </section>
+
+  <!-- Hermes -->
+  <section class="sc" data-from="h1" data-to="p1" data-src="Hermes Agent 1.0: Nous Research, 8 dic. 2026 · habilidades: documentación oficial · receta ilustrativa">
+    <div class="hd" data-a="h1"><span class="mi" data-ag="5"></span><h2>Hermes</h2><span>código abierto · aprende</span></div>
+    <div class="abs pc" style="left:67px;top:762px;width:946px;height:132px;display:flex;align-items:center;gap:24px;padding:0 30px" data-a="h2">
+      <div class="dot" data-ic="check" data-k="h5"></div>
+      <div><div style="font-weight:700;font-size:33px;line-height:1.25">Informe mensual de gastos <span style="display:inline-grid;vertical-align:top"><span style="grid-area:1/1" data-z="h5">· resolviéndolo…</span><span style="grid-area:1/1" data-a="h5+0.15" data-fx="fade">· hecho</span></span></div><div style="font-size:25px;color:#5A6472">primera vez: lo resuelve paso a paso</div></div>
+    </div>
+    <div class="abs dc skill" style="left:67px;top:930px;width:946px;height:346px" data-a="h5" data-tf="perspective(1700px) rotateX(4deg)">
+      <div class="f"><i class="ic" data-ic="file" style="width:30px;height:30px"></i>su receta · SKILL.md</div>
+      <div data-type="h5+0.3" data-cps="40"># informe-mensual-de-gastos</div>
+      <div data-type="h5+1.0" data-cps="40">1. Descargar movimientos del banco</div>
+      <div data-type="h5+1.8" data-cps="40">2. Ordenar los gastos por categoría</div>
+      <div data-type="h5+2.6" data-cps="40">3. Enviarme el resumen</div>
+    </div>
+    <div class="chips" style="top:1312px"><span class="chip ok" data-a="h7" data-fx="pop"><i class="ic" data-ic="check" style="width:28px;height:28px"></i>mes siguiente: ya se lo sabe</span></div>
+    <div class="abs mono" style="left:67px;top:1392px;font-size:27px;color:var(--ac)" data-a="h7.4">tiempo: 2 min</div>
+    <div class="chips" style="top:1456px"><span class="chip wh" data-a="h7$+0.15" data-fx="pop"><i class="ic" data-ic="pen" style="width:28px;height:28px"></i>escribe sus recetas él solo</span></div>
+    <div class="chips" style="top:1548px"><span class="chip fill" data-a="h10" data-fx="pop">NOVEDAD · DICIEMBRE</span><span class="chip" data-a="h11" data-fx="pop">versión 1.0</span></div>
+  </section>
+
+  <!-- elegir según el problema -->
+  <section class="sc" data-from="p1" data-to="s1" data-src="Precios en dólares, diciembre de 2026">
+    <div class="pick" style="top:426px" data-a="p2" data-k="p2b"><em>DOTS</em><b>¿Un objetivo largo?</b><small>lo vigila durante semanas</small><u>20 $</u></div>
+    <div class="pick" style="top:624px" data-a="p3" data-k="p3b"><em>MUSE</em><b>¿Recados diarios?</b><small>reserva y gestiona en WhatsApp</small><u>GRATIS</u></div>
+    <div class="pick" style="top:822px" data-a="p4" data-k="p4b"><em>GROK BOT</em><b>¿Un equipo?</b><small>bots que se pasan el trabajo</small><u>30 $</u></div>
+    <div class="pick" style="top:1020px" data-a="p5" data-k="p5b"><em>DUET</em><b>¿Aprobarlo todo?</b><small>pregunta antes de pagar o borrar</small><u class="no">AÚN NO EN UE</u></div>
+    <div class="pick" style="top:1218px" data-a="p6" data-k="p6b"><em>OPENCLAW</em><b>¿Control total?</b><small>activa antes las aprobaciones</small><u>ABIERTO</u></div>
+    <div class="pick" style="top:1416px" data-a="p6+0.15" data-k="p6b.2"><em>HERMES</em><b>¿Control total?</b><small>aprende tus tareas repetidas</small><u>ABIERTO</u></div>
+  </section>
+
+  <!-- mismo cerebro -->
+  <section class="sc" data-from="s1" data-to="e1">
+    <div class="abs" id="brain" data-a="s1" data-fx="pop"><i class="ic" data-ic="brain" style="width:70px;height:70px;color:var(--ac)"></i>mismo cerebro</div>
+    <svg class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><g fill="none" stroke="#65BEEA" stroke-width="2.5" opacity=".75" id="fan"></g></svg>
+    <div id="minis"></div>
+  </section>
+
+  <!-- enviar -->
+  <section class="sc" data-from="e1" data-to="TOTAL">
+    <div class="abs" id="sheet" data-a="e1" data-tf="perspective(1700px) rotateX(4deg)">
+      <div class="abs" style="left:420px;top:26px;width:100px;height:6px;border-radius:3px;background:rgba(255,255,255,.25)"></div>
+      <div class="abs" style="left:44px;top:70px;width:852px;height:96px;border-radius:22px;background:rgba(255,255,255,.07);display:flex;align-items:center;gap:20px;padding:0 30px;font-weight:500;font-size:40px"><i class="ic" data-ic="search" style="width:38px;height:38px;color:var(--mut)"></i><span data-type="e1+0.25" data-cps="9">Mar</span></div>
+      <div class="ct" style="top:200px" data-a="e1+0.65" data-k="e1.3"><div class="avt" style="background:var(--ac);color:#06131F">M</div><div><b>Marta</b><small>sigue comparando agentes de IA</small></div><div class="rd" data-ic="check"></div></div>
+      <div class="ct" style="top:340px" data-a="e1+0.75"><div class="avt">M</div><div><b>Marcos</b><small>equipo de diseño</small></div><div class="rd" style="--k:0"></div></div>
+      <div class="abs btn" id="sendb" data-a="e1+0.85" data-k="e2.3"><span data-z="e2.3">Enviar</span><span class="abs" data-a="e2.3" data-fx="fade">Enviado ✓</span></div>
+    </div>
+    <svg class="cursor" id="cur2" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.8L10.4 19z" fill="#fff" stroke="#06131F" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </section>
+
+  <div id="lineup"></div>
+  <div id="cap"></div>
+  <div id="handle">@westlabs.es</div>
+  <div id="src"></div>
+</div>
+
+<script>
+/* ============ GUION ============ */
+// Cada línea es una frase que aparece arriba, palabra a palabra.
+// <b> = palabra en celeste y subrayada · <i> = nombre propio en blanco fuerte
+// El tercer valor es una pausa extra (segundos) después de la frase.
+const GUION = [
+  ['q1', '¿En qué se diferencian <b>de verdad</b>'],
+  ['q2', '<i>Dots</i> de ChatGPT,'],
+  ['q3', '<i>Muse</i> de Meta, <i>Grok Bot</i>,'],
+  ['q4', '<i>Claude Duet</i>, <i>OpenClaw</i> y <i>Hermes</i>?', .25],
+
+  ['a1', 'Respuesta corta:'],
+  ['a2', 'asistentes de <i>IA</i>'],
+  ['a3', 'que trabajan por ti,'],
+  ['a4', 'con el móvil en el <b>bolsillo</b>.', .2],
+
+  ['t1', 'Y uno actúa en tu ordenador'],
+  ['t2', '<b>sin</b> preguntarte.'],
+  ['t3', '<b>Quédate</b> para ese.', .25],
+
+  ['n1', 'Además, este diciembre'],
+  ['n2', 'han <b>cambiado</b> casi todos.', .3],
+
+  ['k1', 'El <b>truco</b>:'],
+  ['k2', 'el <b>cerebro</b> de los seis'],
+  ['k3', 'es casi el <b>mismo</b>.'],
+  ['k4', 'Cambian <b>dos</b> cosas:'],
+  ['k5', 'qué lo <b>despierta</b>'],
+  ['k6', 'y qué hace sin <b>preguntarte</b>.', .3],
+
+  ['l1', 'No trabajan todo el día.'],
+  ['l3', 'Se despiertan a una <b>hora</b> fija,'],
+  ['l4', 'como las <b>7</b>,'],
+  ['l5', 'o por algo <b>nuevo</b>,'],
+  ['l6', 'como un correo.'],
+  ['l7', 'Hacen el trabajo'],
+  ['l8', 'y vuelven a <b>esperar</b>.', .3],
+
+  ['d1', '<i>Dots</i>, de <i>ChatGPT</i>,'],
+  ['d2', '<b>nunca</b> olvida un <b>objetivo</b>.'],
+  ['d3', 'Vigila el precio de una tele'],
+  ['d4', 'y cuando <b>baja</b>,'],
+  ['d5', 'te <b>avisa</b>.', .7],
+  ['d8', '<b>Novedad</b>:'],
+  ['d9', 'de <b>100</b> dólares al mes'],
+  ['d10', 'a <b>20</b>,'],
+  ['d11', 'y ya en <b>Europa</b>.', .3],
+
+  ['m1', '<i>Muse</i>, de <i>Meta</i>,'],
+  ['m2', 'vive en <b>WhatsApp</b>.'],
+  ['m3', 'Escríbele:'],
+  ['m4', 'cena para dos,'],
+  ['m5', 'viernes a las nueve.'],
+  ['m6', 'Antes de reservar,'],
+  ['m7', 'te pide <b>permiso</b>.'],
+  ['m8', 'Mesa <b>reservada</b>.'],
+  ['m9', '<b>Gratis</b> para empezar,'],
+  ['m11', 'y ya en la <b>Unión Europea</b>.', .3],
+
+  ['g1', '<i>Grok Bot</i> es un <b>equipo</b>.'],
+  ['g3', 'Un <i>bot</i> reclama <b>facturas</b>,'],
+  ['g4', 'otro escribe correos,'],
+  ['g5', 'otro planifica tus posts,'],
+  ['g6', 'y se pasan el trabajo.'],
+  ['g8', 'Comparten un límite <b>semanal</b>.'],
+  ['g10', 'Desde <b>30</b> dólares al mes.'],
+  ['g11', 'Y hasta el 4 de enero,'],
+  ['g12', 'el límite es el <b>doble</b>.', .3],
+
+  ['u1', '<i>Claude Duet</i> es el <b>prudente</b>.'],
+  ['u2', 'Te deja una <b>nota</b>:'],
+  ['u3', 'tres cosas te necesitan.'],
+  ['u4', 'Y antes de pagar'],
+  ['u5', 'o borrar nada,'],
+  ['u6', 'espera tu <b>sí</b>.', .2],
+  ['u9', '<b>Novedad</b>:'],
+  ['u10', 'ya sin lista de <b>espera</b>,'],
+  ['u11', 'pero a Europa'],
+  ['u12', '<b>aún</b> no llega.', .3],
+
+  ['r1', 'Esos cuatro son de <b>alquiler</b>:'],
+  ['r2', 'la empresa se encarga.'],
+  ['r3', 'Los otros dos, casa <b>propia</b>:'],
+  ['r4', 'código <b>abierto</b>,'],
+  ['r5', 'en tu ordenador.', .3],
+
+  ['c1', '¿Y el que actúa'],
+  ['c2', '<b>sin</b> preguntar?'],
+  ['c3', '<i>OpenClaw</i>.'],
+  ['c4', 'El más <b>popular</b>:'],
+  ['c5', 'casi <b>400.000</b> estrellas.'],
+  ['c6', 'Le escribes:'],
+  ['c7', 'limpia mi <b>portátil</b>,'],
+  ['c8', 'y lo hace.'],
+  ['c9', 'Las aprobaciones vienen <b>desactivadas</b>.'],
+  ['c10', 'Es darle las llaves de <b>casa</b>.'],
+  ['c11', 'Actívalas <b>antes</b>.', .35],
+
+  ['h1', '<i>Hermes</i> <b>mejora</b> con el tiempo.'],
+  ['h2', 'La <b>primera</b> vez'],
+  ['h3', 'que le pides un informe,'],
+  ['h4', 'lo resuelve'],
+  ['h5', 'y apunta los pasos,'],
+  ['h6', 'como una <b>receta</b>.'],
+  ['h7', 'La siguiente, ya se lo <b>sabe</b>.', .2],
+  ['h10', 'Y acaba de salir'],
+  ['h11', 'su versión <b>1.0</b>.', .3],
+
+  ['p1', '<b>Elige</b> según tu <b>problema</b>.'],
+  ['p2', '¿Un objetivo <b>largo</b>?'], ['p2b', '<i>Dots</i>.'],
+  ['p3', '¿Recados <b>diarios</b>?'], ['p3b', '<i>Muse</i>.'],
+  ['p4', '¿Un <b>equipo</b>?'], ['p4b', '<i>Grok Bot</i>.'],
+  ['p5', '<b>¿Aprobarlo</b> todo?'], ['p5b', '<i>Duet</i>, cuando llegue.'],
+  ['p6', '¿Control <b>total</b>?'], ['p6b', '<i>OpenClaw</i> o <i>Hermes</i>.', .35],
+
+  ['s1', '<b>Mismo cerebro.</b>'],
+  ['s2', 'Distinto <b>despertador</b>,'],
+  ['s3', 'distintas <b>llaves</b>.', .4],
+
+  ['e1', 'Envíaselo a quien todavía'],
+  ['e2', 'no sabe cuál <b>elegir</b>.', 1.2]
+];
+
+/* ============ TIEMPOS ============ */
+// Sin voz: los tiempos se calculan por la longitud de cada palabra.
+// Con voz: poner en VOZ el segundo en que empieza cada palabra del guion (en orden) y todo el vídeo se ajusta solo.
+const VOZ = null;          // p. ej. [0.52, 0.71, 0.93, …]
+const INICIO = 0.7;        // silencio antes de la primera palabra
+const RITMO = 20;          // letras por segundo (solo sin voz)
+const CIERRE = 0;          // segundos extra al final (el vídeo acaba en «Enviado»)
+const FPS = 30;
+
+const q = new URLSearchParams(location.search);
+const RENDER = q.has('render');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  outCubic: x => 1 - Math.pow(1 - x, 3),
+  inCubic: x => x * x * x,
+  inOut: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  outBack: x => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+};
+const P = (t, start, dur) => clamp((t - start) / dur);
+
+function splitWords(node, cls) {
+  [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(' ')); return; }
+        const w = document.createElement('span'); w.className = 'w' + (cls ? ' ' + cls : ''); w.textContent = tok; frag.appendChild(w);
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1) { splitWords(n, n.tagName === 'B' ? 'hl' : n.tagName === 'I' ? 'nm' : cls); n.replaceWith(...n.childNodes); }
+  });
+}
+
+const capBox = $('#cap');
+const CUE = {}, CAPS = [];
+let clock = INICIO, wi = 0;
+GUION.forEach(([id, html, pause = 0]) => {
+  const el = document.createElement('p'); el.innerHTML = html; splitWords(el); capBox.appendChild(el);
+  const words = $$('.w', el), w = [];
+  words.forEach(sp => {
+    const txt = sp.textContent, letters = txt.replace(/[^\p{L}]/gu, '').length + (txt.match(/\d/g) || []).length * 3;
+    const at = VOZ ? VOZ[wi] : clock; wi++;
+    w.push(at); clock = at + (letters + 1.3) / RITMO;
+  });
+  const last = el.textContent.trim().slice(-1);
+  clock += (/[.?:!]/.test(last) ? .32 : last === ',' ? .15 : .05) + pause;
+  const c = { id, el, words, w, s: w[0], e: clock };
+  CUE[id] = c; CAPS.push(c);
+});
+const END = clock, TOTAL = END + CIERRE;
+
+// "d4" = empieza la frase d4 · "d4.2" = su tercera palabra · "d4$" = cuando acaba · se puede sumar "+0.3"
+function R(ref) {
+  if (typeof ref === 'number') return ref;
+  const m = /^([A-Za-z]\w*?)(?:\.(\d+)|(\$))?([+-]\d*\.?\d+)?$/.exec(ref);
+  if (!m) throw new Error('referencia de tiempo: ' + ref);
+  let v;
+  if (m[1] === 'END') v = END; else if (m[1] === 'TOTAL') v = TOTAL; else {
+    const c = CUE[m[1]]; if (!c) throw new Error('no existe la frase ' + m[1]);
+    v = m[2] !== undefined ? c.w[Math.min(+m[2], c.w.length - 1)] : m[3] ? c.e : c.s;
+  }
+  return v + (m[4] ? +m[4] : 0);
+}
+
+/* ============ ICONOS ============ */
+const IC = {
+  alarm: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M22 6l-3-3"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  check: '<path d="M20 6 9 17l-5-5" stroke-width="2.8"/>',
+  brain: '<path d="M12 5a3 3 0 0 0-6 .5A3.5 3.5 0 0 0 4 12a3.5 3.5 0 0 0 2 6.5 3 3 0 0 0 6 .5ZM12 5a3 3 0 0 1 6 .5 3.5 3.5 0 0 1 2 6.5 3.5 3.5 0 0 1-2 6.5 3 3 0 0 1-6 .5ZM12 5v14.5"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1Z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+};
+const SVGA = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+$$('[data-ic]').forEach(el => {
+  const body = IC[el.dataset.ic];
+  if (el.tagName === 'svg') { el.setAttribute('viewBox', '0 0 24 24'); el.setAttribute('fill', 'none'); el.setAttribute('stroke', 'currentColor'); el.setAttribute('stroke-width', '2'); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round'); el.innerHTML = body; }
+  else el.insertAdjacentHTML('afterbegin', `<svg ${SVGA}>${body}</svg>`);
+});
+
+/* ============ LOS SEIS AGENTES ============ */
+// iconos propios, dibujados aquí (no son los logos oficiales)
+const eye = (x, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0B1220"/>`;
+const AGS = [
+  { name: 'Dots', co: 'OPENAI', nobg: 1, svg: '<circle cx="35" cy="37" r="25" fill="#4FB3F6"/><circle cx="69" cy="34" r="22" fill="#FFD23F"/><circle cx="32" cy="69" r="22" fill="#E84FB8"/><circle cx="68" cy="68" r="25" fill="#9BE22D"/>' + eye(29, 34) + eye(41, 34) + eye(64, 31) + eye(74, 31) + eye(27, 67) + eye(37, 67) + eye(62, 66, 3) + eye(75, 66, 3) },
+  { name: 'Muse', co: 'META', bg: 'linear-gradient(180deg,#FBF5E9,#E2D3B8)', svg: '<path d="M48 20C51 40 59 48 79 51 59 54 51 62 48 82 45 62 37 54 17 51 37 48 45 40 48 20Z" fill="#2F6BFF"/><path d="M76 16c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11Z" fill="#2F6BFF"/>' },
+  { name: 'Grok Bot', co: 'XAI', svg: '<rect width="100" height="100" fill="#0C0D11"/><path d="M50 34V21" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="19" r="5" fill="#fff"/><rect x="18" y="34" width="64" height="40" rx="20" fill="#fff"/><ellipse cx="39" cy="54" rx="5" ry="8" fill="#0C0D11"/><ellipse cx="61" cy="54" rx="5" ry="8" fill="#0C0D11"/>' },
+  { name: 'Duet', co: 'ANTHROPIC', svg: '<rect width="100" height="100" fill="#F7F2EA"/><circle cx="39" cy="50" r="23" fill="#D9654A"/><circle cx="61" cy="50" r="23" fill="#14223D" opacity=".9"/>' },
+  { name: 'OpenClaw', co: 'CÓDIGO ABIERTO', bg: 'linear-gradient(180deg,#F4475C,#C2203A)', svg: '<path d="M48 56 L76.5 48.4 A29 29 0 1 1 55.5 28 Z" fill="#fff"/><circle cx="42" cy="46" r="4" fill="#C2203A"/>' },
+  { name: 'Hermes', co: 'CÓDIGO ABIERTO', svg: '<rect width="100" height="100" fill="#fff"/><path d="M18 66C34 30 60 22 84 22 78 33 70 38 60 40c7 1 13 0 18-2-5 11-15 16-28 16 5 3 11 3 16 1-8 11-24 16-48 11Z" fill="#0B1220"/>' }
+];
+const tileHTML = a => `<div class="tile${a.nobg ? ' nobg' : ''}"${a.bg ? ` style="background:${a.bg}"` : ''}><svg viewBox="0 0 100 100">${a.svg}</svg></div>`;
+$$('[data-ag]').forEach(el => { el.innerHTML = tileHTML(AGS[+el.dataset.ag]); });
+const lineup = $('#lineup');
+const LN = AGS.map((a, i) => {
+  const mk = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
+  const o = { cone: mk('cone'), floor: mk('floor'), el: mk('ag', tileHTML(a)), lab: mk('agl', `<b>${a.name}</b><span>${a.co}</span>`) };
+  return o;
+});
+LN.forEach(o => lineup.appendChild(o.cone)); LN.forEach(o => lineup.appendChild(o.floor));
+LN.forEach(o => { lineup.appendChild(o.el); lineup.appendChild(o.lab); });
+
+const RX = [107, 280, 453, 627, 800, 973];
+const LAY = {
+  grid: i => ({ x: [231, 540, 849][i % 3], y: i < 3 ? 900 : 1340, s: 250, o: 1, c: .9 }),
+  row: i => ({ x: RX[i], y: 486, s: 142, o: 1, c: 1 }),
+  low: i => ({ x: RX[i], y: 1330, s: 142, o: 1, c: .5 }),
+  mid: i => ({ x: RX[i], y: 990, s: 142, o: 1, c: .9 }),
+  gone: i => ({ x: RX[i], y: 420, s: 120, o: 0, c: 0 }),
+  split: i => ({ x: [97, 259, 421, 583, 802, 964][i], y: 1110, s: 150, o: 1, c: .9 }),
+  col: i => ({ x: 128, y: 505 + 198 * i, s: 150, o: 1, c: 0 }),
+  fan: i => ({ x: RX[i], y: 1240, s: 150, o: 1, c: .9 })
+};
+const KF = [
+  ['q1', 'grid'], ['a1', 'row'], ['t1', 'low'], ['n1', 'mid'], ['k1', 'row'], ['l1', 'gone'],
+  ['d1', 'row', 0], ['m1', 'row', 1], ['g1', 'row', 2], ['u1', 'row', 3], ['r1', 'split'],
+  ['c1', 'row', 4], ['h1', 'row', 5], ['p1', 'col'], ['s1', 'fan'], ['e1', 'gone']
+].map(([at, L, act = null]) => ({ t: at === 'q1' ? -9 : R(at) - .15, L, act }));
+const NAMED = ['q2', 'q3', 'q3.3', 'q4', 'q4.2', 'q4.4'].map(R);
+const PICKED = ['p2b', 'p3b', 'p4b', 'p5b', 'p6b', 'p6b.2'].map(R);
+const FLY = [[-520, -700, -.9], [260, -900, .7], [640, -500, -.6], [-640, 560, .8], [80, 900, -.7], [600, 700, .9]];
+const T_A1 = R('a1'), T_P1 = R('p1'), T_S1 = R('s1');
+
+function agState(kf, i, t) {
+  const b = LAY[kf.L](i), s = { ...b, lab: 0 };
+  if (kf.act !== null) { if (kf.act === i) { s.s *= 1.42; s.y -= 22; } else { s.o = .4; s.c = 0; } }
+  if (kf.L === 'grid') { const lit = P(t, NAMED[i], .3); s.o = .42 + .58 * lit; s.c *= lit; s.s *= .93 + .07 * E.outBack(lit); s.lab = lit; }
+  if (kf.L === 'col') { const lit = P(t, PICKED[i], .3); s.o = .45 + .55 * lit; s.s *= 1 + .12 * E.outBack(lit); }
+  return s;
+}
+function drawLineup(t) {
+  let n = 0; while (n < KF.length - 1 && KF[n + 1].t <= t) n++;
+  const cur = KF[n], prev = KF[Math.max(0, n - 1)], k = n === 0 ? 1 : E.inOut(P(t, cur.t, .75));
+  LN.forEach((o, i) => {
+    const A = agState(prev, i, t), B = agState(cur, i, t);
+    let x = lerp(A.x, B.x, k), y = lerp(A.y, B.y, k), s = lerp(A.s, B.s, k), op = lerp(A.o, B.o, k), c = lerp(A.c, B.c, k), lab = lerp(A.lab, B.lab, k), rot = 0;
+    if (t < 2) {                                   // entrada: llegan volando
+      const e = E.outCubic(P(t, .05 + i * .07, .95)), f = FLY[i];
+      x += (1 - e) * f[0]; y += (1 - e) * f[1]; rot = (1 - e) * f[2]; s *= 1 + (1 - e) * .9; op *= clamp(e * 2.5); c *= e;
+    }
+    y += Math.sin(t * 1.4 + i * 1.3) * 3;         // respiran un poco
+    o.el.style.opacity = op; o.el.style.zIndex = cur.act === i ? 3 : 1;
+    o.el.style.transform = `translate3d(${x}px,${y}px,0) rotate(${rot}rad) scale(${s / 200})`;
+    o.el.style.display = op <= .001 ? 'none' : 'block';
+    const cv = c * clamp(op * 1.6);
+    o.cone.style.display = o.floor.style.display = cv <= .01 ? 'none' : 'block';
+    o.cone.style.opacity = cv; o.cone.style.transform = `translate3d(${x}px,0,0) scale(${s * 1.5 / 300},${(y + s * .52) / 1000})`;
+    o.floor.style.opacity = cv; o.floor.style.transform = `translate3d(${x}px,${y + s * .56}px,0) scale(${s * 1.7 / 300},${s / 150})`;
+    o.lab.style.display = lab <= .01 ? 'none' : 'block';
+    o.lab.style.opacity = lab; o.lab.style.transform = `translate3d(${x}px,${y + s * .5 + 26}px,0)`;
+  });
+}
+
+/* ============ ESCENAS ============ */
+const num = (v, d) => v === undefined ? d : +v;
+const SC = $$('.sc').map(el => {
+  const from = R(el.dataset.from), to = R(el.dataset.to);
+  const inScene = n => n.closest('.sc') === el;
+  return {
+    el, from, to, src: el.dataset.src || '', nofade: !!el.dataset.nofade,
+    anim: $$('[data-a],[data-z]', el).filter(inScene).map(n => ({ el: n, a: n.dataset.a ? R(n.dataset.a) : null, z: n.dataset.z ? R(n.dataset.z) : null, fx: n.dataset.fx || 'up', tf: n.dataset.tf || '' })),
+    ks: $$('[data-k],[data-k2]', el).map(n => ({ el: n, k: n.dataset.k ? R(n.dataset.k) : null, kd: num(n.dataset.kd, .4), k2: n.dataset.k2 ? R(n.dataset.k2) : null, k2d: num(n.dataset.k2d, .4) })),
+    types: $$('[data-type]', el).map(n => ({ el: n, at: R(n.dataset.type), cps: num(n.dataset.cps, 30), txt: n.textContent })),
+    counts: $$('[data-count]', el).map(n => ({ el: n, at: R(n.dataset.count), d: num(n.dataset.cd, 1), c0: +n.dataset.c0, c1: +n.dataset.c1 }))
+  };
+});
+const srcEl = $('#src'), handle = $('#handle');
+
+function drawScene(s, t) {
+  const fin = s.nofade ? P(t, s.from, .45) : P(t, s.from - .1, .3), fout = s.nofade ? 0 : P(t, s.to - .32, .3);
+  s.el.style.opacity = fin * (1 - fout);
+  s.el.style.filter = fout > 0 ? `blur(${fout * 9}px)` : 'none';
+  s.anim.forEach(e => {
+    let o = 1, tr = '';
+    if (e.a !== null) {
+      const x = P(t, e.a, e.fx === 'pop' ? .42 : .45), ex = E.outCubic(x);
+      if (e.fx === 'pop') { o = clamp(x * 3.5); tr = `scale(${x <= 0 ? 0 : .55 + .45 * E.outBack(x)})`; }
+      else if (e.fx === 'fade') o = x;
+      else { o = clamp(x * 2.2); tr = `translate3d(0,${(1 - ex) * 30}px,0)`; }
+    }
+    if (e.z !== null) { const y = P(t, e.z, .25); o *= 1 - y; }
+    e.el.style.opacity = o; e.el.style.transform = (e.tf + ' ' + tr).trim() || 'none';
+  });
+  s.ks.forEach(e => {
+    if (e.k !== null) e.el.style.setProperty('--k', E.inOut(P(t, e.k, e.kd)).toFixed(4));
+    if (e.k2 !== null) e.el.style.setProperty('--k2', E.inOut(P(t, e.k2, e.k2d)).toFixed(4));
+  });
+  s.types.forEach(e => { const n = Math.floor(clamp((t - e.at) * e.cps, 0, e.txt.length)); e.el.textContent = n <= 0 ? '\u200B' : e.txt.slice(0, n); });
+  s.counts.forEach(e => { e.el.textContent = Math.round(lerp(e.c0, e.c1, E.outCubic(P(t, e.at, e.d)))) + 'k'; });
+}
+
+/* --- línea de tiempo: reloj y cursor --- */
+const clockEl = $('#clock'), ph = $('#ph');
+const TL = { l3: R('l3'), l4: R('l4.2'), l5: R('l5'), l6: R('l6') };
+function timeline(t) {
+  let min = 419;                                              // 6:59
+  if (t >= TL.l4) min = 420;
+  if (t >= TL.l5) min = 420 + 160 * E.inOut(P(t, TL.l5, TL.l6 - TL.l5 + .15));
+  min = Math.round(min);
+  clockEl.textContent = Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0');
+  ph.style.left = 240 + (min - 360) / 60 * 120 + 'px';
+  ph.style.opacity = P(t, TL.l3, .3);
+}
+/* --- Grok Bot: el documento que se pasan y el límite compartido --- */
+const gdoc = $('#gdoc'), gbar = $('#gbar'), gpct = $('#gpct');
+const TRI = [[255, 858], [825, 858], [540, 1150], [255, 858]];
+const G = { a: R('g6'), b: R('g8'), c: R('g8'), d: R('g10'), e: R('g12') };
+function grok(t) {
+  const u = clamp((t - G.a - .3) / (G.b - G.a + .9)) * 3, seg = Math.min(2, Math.floor(u)), f = E.inOut(u - seg);
+  const A = TRI[seg], B = TRI[seg + 1];
+  gdoc.style.left = lerp(A[0], B[0], f) + 'px'; gdoc.style.top = lerp(A[1], B[1], f) - 96 + 'px';
+  gdoc.style.opacity = Math.min(P(t, G.a + .2, .25), 1 - P(t, G.b + .8, .3));
+  const pct = Math.round(90 - 52 * E.inOut(P(t, G.c + .3, G.d - G.c - .3)) + 62 * E.outCubic(P(t, G.e + .1, .7)));
+  gbar.style.width = pct + '%'; gpct.textContent = pct + ' %';
+}
+/* --- cursores que hacen clic --- */
+function click(el, t, at, from, to) {
+  const k = E.inOut(P(t, at - .75, .65)), tap = P(t, at - .06, .22);
+  el.style.left = lerp(from[0], to[0], k) + 'px'; el.style.top = lerp(from[1], to[1], k) + 'px';
+  el.style.opacity = Math.min(P(t, at - .85, .2), 1 - P(t, at + .7, .3));
+  el.style.transform = `scale(${1 - .22 * Math.sin(Math.PI * tap)})`;
+}
+const cur1 = $('#cur1'), cur2 = $('#cur2'), C1 = R('u6.2'), C2 = R('e2.3');
+/* --- mismo cerebro: líneas hacia los seis --- */
+const fan = $('#fan'), minis = $('#minis');
+RX.forEach((x, i) => {
+  fan.insertAdjacentHTML('beforeend', `<path d="M540 946 L${x} 1160" pathLength="1" stroke-dasharray="1" data-i="${i}"/>`);
+  minis.insertAdjacentHTML('beforeend', `<div class="mini" data-m="a" style="left:${lerp(540, x, .8)}px;top:${lerp(946, 1160, .8)}px"><svg ${SVGA}>${IC.alarm}</svg></div><div class="mini" data-m="k" style="left:${x}px;top:1380px"><svg ${SVGA}>${IC.key}</svg></div>`);
+});
+const fanPaths = $$('path', fan), miniA = $$('[data-m=a]', minis), miniK = $$('[data-m=k]', minis), S2 = R('s2.1'), S3 = R('s3.1');
+function same(t) {
+  fanPaths.forEach((p, i) => { p.style.strokeDashoffset = 1 - E.outCubic(P(t, T_S1 + .25 + i * .05, .5)); });
+  miniA.forEach((m, i) => { const x = P(t, S2 + i * .05, .35); m.style.opacity = clamp(x * 3); m.style.transform = `scale(${x <= 0 ? 0 : .5 + .5 * E.outBack(x)})`; });
+  miniK.forEach((m, i) => { const x = P(t, S3 + i * .05, .35); m.style.opacity = clamp(x * 3); m.style.transform = `scale(${x <= 0 ? 0 : .5 + .5 * E.outBack(x)})`; });
+}
+const EXTRA = new Map([
+  [$('#tl').closest('.sc'), timeline], [gdoc.closest('.sc'), grok],
+  [cur1.closest('.sc'), t => click(cur1, t, C1, [860, 1760], [420, 1420])],
+  [cur2.closest('.sc'), t => click(cur2, t, C2, [900, 1740], [560, 1390])],
+  [fan.closest('.sc'), same]
+]);
+
+/* ============ TEXTO DE ARRIBA ============ */
+function captions(t) {
+  CAPS.forEach((c, n) => {
+    const next = CAPS[n + 1], end = next ? next.s : END;
+    const vis = t >= c.s - .22 && t < end + .2;
+    c.el.style.display = vis ? 'block' : 'none';
+    if (!vis) return;
+    const out = P(t, end - .03, .2);
+    c.el.style.opacity = 1 - out; c.el.style.filter = out > 0 ? `blur(${out * 9}px)` : 'none';
+    c.words.forEach((w, i) => {
+      const a = c.w[i], b = i < c.w.length - 1 ? c.w[i + 1] : end + 9;
+      const pre = i > 0 ? P(t, a - .2, .2) : 0, inn = P(t, a, .13), cur = 1 - P(t, b, .28);
+      const strong = w.classList.contains('hl') || w.classList.contains('nm');
+      let op = inn <= 0 ? pre * .34 : lerp(.34, 1, inn) * lerp(strong ? .9 : .6, 1, cur);
+      const blur = inn <= 0 ? 7 : 7 * (1 - inn);
+      w.style.opacity = op; w.style.filter = blur > .05 ? `blur(${blur}px)` : 'none';
+    });
+  });
+}
+
+/* ============ DIBUJAR UN INSTANTE ============ */
+function render(t) {
+  t = clamp(t, 0, TOTAL);
+  let src = '', srcO = 0;
+  SC.forEach(s => {
+    const vis = t >= s.from - .1 && t < s.to;
+    s.el.style.display = vis ? 'block' : 'none';
+    if (!vis) return;
+    drawScene(s, t);
+    const f = EXTRA.get(s.el); if (f) f(t);
+    if (s.src && +s.el.style.opacity >= srcO) { src = s.src; srcO = +s.el.style.opacity; }
+  });
+  drawLineup(t);
+  captions(t);
+  const endK = P(t, END - .1, .4);
+  if (srcEl.textContent !== src) srcEl.textContent = src;
+  srcEl.style.opacity = srcO * (1 - endK); handle.style.opacity = P(t, .2, .5);
+}
+
+/* ============ REPRODUCCIÓN ============ */
+window.__TOTAL = TOTAL; window.__FPS = FPS; window.__seek = render; window.__CUE = Object.fromEntries(CAPS.map(c => [c.id, +c.s.toFixed(2)]));
+window.__GUION = CAPS.map(c => c.el.textContent).join(' ');
+const stage = $('#stage');
+function fit() {
+  if (RENDER) return;
+  const k = Math.min(innerWidth / 1080, innerHeight / 1920);
+  stage.style.transform = `scale(${k})`;
+  stage.style.left = (innerWidth - 1080 * k) / 2 + 'px';
+  stage.style.top = (innerHeight - 1920 * k) / 2 + 'px';
+}
+addEventListener('resize', fit); fit();
+Promise.all([document.fonts.ready, ...['500 20px Poppins', '700 20px Poppins', '400 20px Poppins', '500 20px JBM', '700 20px JBM', '400 20px JBM'].map(f => document.fonts.load(f)), ...$$('img').map(im => im.decode().catch(() => {}))]).then(() => {
+  render(0);
+  window.__ready = true;
+  if (RENDER) return;
+  if (q.has('t')) { render(+q.get('t')); return; }
+  let t0 = performance.now(), paused = false, at = 0;
+  const loop = now => { if (!paused) { at = ((now - t0) / 1000) % (TOTAL + 1); render(Math.min(at, TOTAL)); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  addEventListener('click', () => { paused = !paused; if (!paused) t0 = performance.now() - at * 1000; });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') t0 -= 3000; if (e.key === 'ArrowLeft') t0 += 3000; });
+});
+</script>
+</body>
+</html>
